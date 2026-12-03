@@ -1,7 +1,14 @@
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
-public class AddDog extends JFrame{
+public class AddDog extends JFrame {
     private JTextField nameField;
     private JTextField arrivalField;
     private JTextField weightField;
@@ -14,7 +21,9 @@ public class AddDog extends JFrame{
     private JButton addButton;
     private JButton cancelButon;
     private JPanel addDogPanel;
-
+    private JTextField dateOfBirthField;
+    private JComboBox sizeComboBox;
+    private MongoCollection<Document> collection;
 
     public AddDog(PawPal pawPal) {
         setTitle("Add Dog");
@@ -28,7 +37,6 @@ public class AddDog extends JFrame{
         stateComboBox.addItem("Available");
         stateComboBox.addItem("Adopted");
         stateComboBox.addItem("Sick");
-        stateComboBox.addItem("Deceased");
         breedComboBox.addItem("Mixed Breed");
         breedComboBox.addItem("Labrador");
         breedComboBox.addItem("German Shepherd");
@@ -39,7 +47,41 @@ public class AddDog extends JFrame{
         breedComboBox.addItem("Rottweiler");
         breedComboBox.addItem("Yorkshire Terrier");
         breedComboBox.addItem("Cocker Spaniel");
+        sizeComboBox.addItem("Small");
+        sizeComboBox.addItem("Medium");
+        sizeComboBox.addItem("Large");
+
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                CreateDog(pawPal);
+            }
+        });
+    }
+
+    public void CreateDog(PawPal pawPal) {
+        try {
 
 
+            String name = nameField.getText();
+            LocalDate dateOfBirth = dateOfBirthField.getText().isEmpty() ? null : LocalDate.parse(dateOfBirthField.getText());
+            String breed = (String) breedComboBox.getSelectedItem();
+            String gender = (String) genderComboBox.getSelectedItem();
+            double weight = Double.parseDouble(weightField.getText());
+            boolean isVaccinated = vaccinatedCheckBox.isSelected();
+            boolean isNeutered = neuteredCheckBox.isSelected();
+            String size = (String) sizeComboBox.getSelectedItem();
+            Dog dog = new Dog(name, dateOfBirth, breed, gender, weight, isVaccinated, isNeutered, size);
+            dog.setNotes(notesField.getText());
+            pawPal.AddDog(dog);
+            dispose();
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid numbers for weight.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid date in the format YYYY-MM-DD.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "An error occurred: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

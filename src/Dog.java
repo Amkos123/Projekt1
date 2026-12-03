@@ -20,10 +20,11 @@ public class Dog {
     private boolean isNeutered;
     private String notes;
     private LocalDate dateOfArrival;
+    String size;
 
     //konstruktor
     public Dog(String name, LocalDate dateOfBirth, String breed, String gender,
-               double weight, boolean isVaccinated, boolean isNeutered) {
+               double weight, boolean isVaccinated, boolean isNeutered, String size) {
         this.id=findNextId(MongoDBConnection.connect().getCollection("dogs"));
         this.name = name;
         this.dateOfBirth = dateOfBirth;
@@ -33,6 +34,7 @@ public class Dog {
         this.state = "Available";
         this.isVaccinated = isVaccinated;
         this.isNeutered = isNeutered;
+        this.size = size;
         this.dateOfArrival = LocalDate.now();
     }
 
