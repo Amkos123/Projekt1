@@ -3,6 +3,8 @@ import com.mongodb.client.MongoCollection;
 import javax.swing.table.DefaultTableModel;
 import org.bson.Document;
 import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class PawPal {
     private JTable mainTable;
@@ -10,10 +12,13 @@ public class PawPal {
     private JButton updateButton;
     private JButton deleteButton;
     private JPanel mainPanel;
+
     public JPanel getMainPanel() {
         return mainPanel;
     }
+
     private MongoCollection<Document> collection;
+
     public PawPal() {
 
         MongoDatabase db = MongoDBConnection.connect();
@@ -22,8 +27,15 @@ public class PawPal {
             osvjeziTabelu();
         }
 
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+            new AddDog(PawPal.this).setVisible(true);
+            }
+        });
     }
-    public void  osvjeziTabelu() {
+
+    public void osvjeziTabelu() {
         String[] kolone = {"ID", "Ime", "Pasmina", "Spol", "Težina", "Status"};
         DefaultTableModel model = new DefaultTableModel(kolone, 0);
 
@@ -40,6 +52,11 @@ public class PawPal {
         mainTable.setModel(model);
     }
 
+    public void AddDog(Dog dog) {
+        collection.insertOne(dog.toDocument());
+        osvjeziTabelu();
+
     }
+}
 
 

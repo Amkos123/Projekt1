@@ -11,7 +11,7 @@ public class Main {
         JFrame frame = new JFrame("PawPal");
         frame.setContentPane(new PawPal().getMainPanel());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(700, 550);
+        frame.pack();
         frame.setVisible(true);
     }
 }
