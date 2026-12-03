@@ -4,8 +4,7 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 public class MongoDBConnection {
-    private static final String CONNECTION_STRING =
-         System.getenv("konekcija");
+    private static final String CONNECTION_STRING = System.getenv("konekcija");
     private static MongoClient mongoClient;
     public static MongoDatabase connect() {
         try {
