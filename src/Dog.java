@@ -150,7 +150,7 @@ public class Dog {
                 .append("dateOfArrival", dateOfArrival.toString());
         return document;
     }
-
+//metoda za određivanje id-a
     public static int findNextId(MongoCollection<Document> collection) {
         Document zadnji = collection.find()
                 .sort(Sorts.descending("Id"))
