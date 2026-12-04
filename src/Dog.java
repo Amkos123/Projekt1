@@ -24,33 +24,21 @@ public class Dog {
 
     //konstruktor
     public Dog(String name, LocalDate dateOfBirth, String breed, String gender,
-               double weight, boolean isVaccinated, boolean isNeutered, String size) {
+               double weight, boolean isVaccinated, boolean isNeutered, String size, String state) {
         this.id=findNextId(MongoDBConnection.connect().getCollection("dogs"));
         this.name = name;
         this.dateOfBirth = dateOfBirth;
         this.breed = breed;
         this.gender = gender;
         this.weight = weight;
-        this.state = "Available";
+        this.state = state;
         this.isVaccinated = isVaccinated;
         this.isNeutered = isNeutered;
         this.size = size;
         this.dateOfArrival = LocalDate.now();
     }
 
-    //ispis
-    public void printDetails() {
-        System.out.println("Name: " + name);
-        System.out.println("Date of Birth: " + dateOfBirth);
-        System.out.println("Breed: " + breed);
-        System.out.println("State: " + state);
-        System.out.println("Gender: " + gender);
-        System.out.println("Weight: " + weight);
-        System.out.println("Is Vaccinated: " + isVaccinated);
-        System.out.println("Is Neutered: " + isNeutered);
-        System.out.println("Notes: " + notes);
-        System.out.println("Date of Arrival: " + dateOfArrival);
-    }
+
 
     //setteri i getteri
     public int getId() {

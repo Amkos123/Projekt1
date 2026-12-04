@@ -10,7 +10,6 @@ import java.time.format.DateTimeParseException;
 
 public class AddDog extends JFrame {
     private JTextField nameField;
-    private JTextField arrivalField;
     private JTextField weightField;
     private JTextField notesField;
     private JComboBox breedComboBox;
@@ -35,7 +34,6 @@ public class AddDog extends JFrame {
         genderComboBox.addItem("M");
         genderComboBox.addItem("F");
         stateComboBox.addItem("Available");
-        stateComboBox.addItem("Adopted");
         stateComboBox.addItem("Sick");
         breedComboBox.addItem("Mixed Breed");
         breedComboBox.addItem("Labrador");
@@ -58,7 +56,7 @@ public class AddDog extends JFrame {
             }
         });
     }
-
+//kreiranje psa
     public void CreateDog(PawPal pawPal) {
         try {
 
@@ -71,7 +69,8 @@ public class AddDog extends JFrame {
             boolean isVaccinated = vaccinatedCheckBox.isSelected();
             boolean isNeutered = neuteredCheckBox.isSelected();
             String size = (String) sizeComboBox.getSelectedItem();
-            Dog dog = new Dog(name, dateOfBirth, breed, gender, weight, isVaccinated, isNeutered, size);
+            String state = (String) stateComboBox.getSelectedItem();
+            Dog dog = new Dog(name, dateOfBirth, breed, gender, weight, isVaccinated, isNeutered, size, state);
             dog.setNotes(notesField.getText());
             pawPal.AddDog(dog);
             dispose();

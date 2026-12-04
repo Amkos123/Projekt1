@@ -49,10 +49,22 @@
         <children>
           <component id="f7ff" class="javax.swing.JTable" binding="mainTable">
             <constraints/>
-            <properties/>
+            <properties>
+              <autoCreateRowSorter value="true"/>
+              <enabled value="true"/>
+              <focusable value="true"/>
+            </properties>
           </component>
         </children>
       </scrollpane>
+      <component id="d887e" class="javax.swing.JCheckBox" binding="showAdoptedCheckBox" default-binding="true">
+        <constraints>
+          <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="9" fill="0" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Show Adopted"/>
+        </properties>
+      </component>
     </children>
   </grid>
 </form>
