@@ -45,37 +45,45 @@ public class UpdateDogg extends JFrame {
         sizeComboBox.addItem("Large");
         sizeComboBox.setSelectedItem(document.getString("size"));
         neuteredLabel.setText(document.getBoolean("isNeutered") ? "Yes" : "No");
-        updateButton.addActionListener(new ActionListener() {
+        updateButton.addActionListener(_ -> {
+            int result = JOptionPane.showConfirmDialog(
+                    UpdateDogg.this,
+                    "Are you sure you want to update this dog?",
+                    "Confirm Update",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (result != JOptionPane.YES_OPTION) {
+                return;
+            }
+            String name = nameTextField.getText();
+            String dob = dobTextField.getText();
+            double weight = Double.parseDouble(weightTextField.getText());
+            if (weight <= 0) {
+                JOptionPane.showMessageDialog(UpdateDogg.this, "Weight must be greater than 0.",
+                        "Invalid Input", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            String doa = doaTextField.getText();
+            String notes = notesTextField.getText();
+            String state = (String) stateComboBox.getSelectedItem();
+            boolean isVaccinated = isVaccinatedCheckBox.isSelected();
+            String size = (String) sizeComboBox.getSelectedItem();
+
+            Document updatedDocument = new Document("name", name)
+                    .append("dateOfBirth", dob)
+                    .append("weight", weight)
+                    .append("dateOfArrival", doa)
+                    .append("notes", notes)
+                    .append("state", state)
+                    .append("isVaccinated", isVaccinated)
+                    .append("size", size);
+
+            pawPal.updateDog(document.getInteger("Id"), updatedDocument);
+            dispose();
+        });
+        cancelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                int result = JOptionPane.showConfirmDialog(
-                        UpdateDogg.this,
-                        "Are you sure you want to update this dog?",
-                        "Confirm Update",
-                        JOptionPane.YES_NO_OPTION);
-
-                if (result != JOptionPane.YES_OPTION) {
-                    return;
-                }
-                String name = nameTextField.getText();
-                String dob = dobTextField.getText();
-                double weight = Double.parseDouble(weightTextField.getText());
-                String doa = doaTextField.getText();
-                String notes = notesTextField.getText();
-                String state = (String) stateComboBox.getSelectedItem();
-                boolean isVaccinated = isVaccinatedCheckBox.isSelected();
-                String size = (String) sizeComboBox.getSelectedItem();
-
-                Document updatedDocument = new Document("name", name)
-                        .append("dateOfBirth", dob)
-                        .append("weight", weight)
-                        .append("dateOfArrival", doa)
-                        .append("notes", notes)
-                        .append("state", state)
-                        .append("isVaccinated", isVaccinated)
-                        .append("size", size);
-
-                pawPal.updateDog(document.getInteger("Id"), updatedDocument);
                 dispose();
             }
         });

@@ -4,8 +4,7 @@ import java.time.LocalDate;
 import com.mongodb.client.model.Sorts;
 import org.bson.Document;
 import com.mongodb.client.MongoCollection;
-import com.mongodb.client.MongoCursor;
-import com.mongodb.client.MongoDatabase;
+
 
 //klasa
 public class Dog {

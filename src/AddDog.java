@@ -1,10 +1,7 @@
-import com.mongodb.client.MongoCollection;
-import org.bson.Document;
+
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -12,17 +9,17 @@ public class AddDog extends JFrame {
     private JTextField nameField;
     private JTextField weightField;
     private JTextField notesField;
-    private JComboBox breedComboBox;
-    private JComboBox genderComboBox;
-    private JComboBox stateComboBox;
+    private JComboBox<String> breedComboBox;
+    private JComboBox<String> genderComboBox;
+    private JComboBox<String> stateComboBox;
     private JCheckBox vaccinatedCheckBox;
     private JCheckBox neuteredCheckBox;
     private JButton addButton;
     private JButton cancelButon;
     private JPanel addDogPanel;
     private JTextField dateOfBirthField;
-    private JComboBox sizeComboBox;
-    private MongoCollection<Document> collection;
+    private JComboBox<String> sizeComboBox;
+
 
     public AddDog(PawPal pawPal) {
         setTitle("Add Dog");
@@ -45,16 +42,13 @@ public class AddDog extends JFrame {
         breedComboBox.addItem("Rottweiler");
         breedComboBox.addItem("Yorkshire Terrier");
         breedComboBox.addItem("Cocker Spaniel");
+        breedComboBox.addItem("Husky");
         sizeComboBox.addItem("Small");
         sizeComboBox.addItem("Medium");
         sizeComboBox.addItem("Large");
 
-        addButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                CreateDog(pawPal);
-            }
-        });
+        addButton.addActionListener(_ -> CreateDog(pawPal));
+        cancelButon.addActionListener(_ -> dispose());
     }
 //kreiranje psa
     public void CreateDog(PawPal pawPal) {
@@ -66,6 +60,11 @@ public class AddDog extends JFrame {
             String breed = (String) breedComboBox.getSelectedItem();
             String gender = (String) genderComboBox.getSelectedItem();
             double weight = Double.parseDouble(weightField.getText());
+            if (weight <= 0) {
+                JOptionPane.showMessageDialog(AddDog.this, "Weight must be greater than 0.",
+                        "Invalid Input", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             boolean isVaccinated = vaccinatedCheckBox.isSelected();
             boolean isNeutered = neuteredCheckBox.isSelected();
             String size = (String) sizeComboBox.getSelectedItem();

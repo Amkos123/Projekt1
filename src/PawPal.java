@@ -1,13 +1,12 @@
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.MongoCollection;
 import javax.swing.table.DefaultTableModel;
+import java.time.LocalDateTime;
 
 import org.bson.Document;
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
+import java.io.FileWriter;
 
 public class PawPal {
     private JTable mainTable;
@@ -17,6 +16,9 @@ public class PawPal {
     private JCheckBox showAdoptedCheckBox;
     private JCheckBox showDeceasedCheckBox;
     private JButton adoptButton;
+    private JTextField searchTextField;
+    private JButton searchButton;
+    private JButton exportStatsButton;
 
     public JPanel getMainPanel() {
         return mainPanel;
@@ -32,26 +34,18 @@ public class PawPal {
             osvjeziTabelu();
         }
 //dodavanje psa
-        addButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                new AddDog(PawPal.this).setVisible(true);
-            }
-        });
+        addButton.addActionListener(_ -> new AddDog(PawPal.this).setVisible(true));
         //brisanje psa
-        deleteButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                int selectedRow = mainTable.getSelectedRow();
-                if (selectedRow != -1) {
-                    int id = (int) mainTable.getValueAt(selectedRow, 0);
-                    int result = JOptionPane.showConfirmDialog(mainPanel, "Are you sure you want to delete this dog?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
-                    if (result == JOptionPane.YES_OPTION) {
-                        deleteDog(id);
-                    }
-                } else {
-                    JOptionPane.showMessageDialog(mainPanel, "Please select a dog to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+        deleteButton.addActionListener(_ -> {
+            int selectedRow = mainTable.getSelectedRow();
+            if (selectedRow != -1) {
+                int id = (int) mainTable.getValueAt(selectedRow, 0);
+                int result = JOptionPane.showConfirmDialog(mainPanel, "Are you sure you want to delete this dog?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+                if (result == JOptionPane.YES_OPTION) {
+                    deleteDog(id);
                 }
+            } else {
+                JOptionPane.showMessageDialog(mainPanel, "Please select a dog to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
             }
         });
         mainTable.addMouseListener(new MouseAdapter() {
@@ -62,16 +56,36 @@ public class PawPal {
                 }
             }
         });
-        showAdoptedCheckBox.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                osvjeziTabelu();
+        showAdoptedCheckBox.addActionListener(_ -> osvjeziTabelu());
+        showDeceasedCheckBox.addActionListener(_ -> osvjeziTabelu());
+        //dugme adopt
+        adoptButton.addActionListener(_ -> {
+            int selectedRow = mainTable.getSelectedRow();
+            if (selectedRow != -1) {
+                int id = (int) mainTable.getValueAt(selectedRow, 0);
+                String state = (String) mainTable.getValueAt(selectedRow, 5);
+                if ("Adopted".equals(state)) {
+                    JOptionPane.showMessageDialog(mainPanel, "This dog is already adopted.", "Already Adopted", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                if ("Deceased".equals(state)) {
+                    JOptionPane.showMessageDialog(mainPanel, "This dog is deceased and cannot be adopted.", "Deceased Dog", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                int result = JOptionPane.showConfirmDialog(mainPanel, "Are you sure you want to mark this dog as adopted?", "Confirm Adoption", JOptionPane.YES_NO_OPTION);
+                if (result == JOptionPane.YES_OPTION) {
+                    Document updatedDocument = new Document("state", "Adopted");
+                    updateDog(id, updatedDocument);
+                }
             }
         });
-        showDeceasedCheckBox.addActionListener(new ActionListener() {
+//pretraga po imenu
+        searchButton.addActionListener(_ -> osvjeziTabelu());
+        exportStatsButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                osvjeziTabelu();
+                countDogs();
+                logAction();
             }
         });
     }
@@ -85,9 +99,12 @@ public class PawPal {
                 return false;
             }
         };
-        //prikazi usvojene ako je checkbox označen
+
+        String trazi = searchTextField.getText().trim().toLowerCase();
+
         for (Document d : collection.find()) {
             String state = d.getString("state");
+            String name = d.getString("name");
 
             if (!showAdoptedCheckBox.isSelected() && "Adopted".equals(state)) {
                 continue;
@@ -95,21 +112,26 @@ public class PawPal {
             if (!showDeceasedCheckBox.isSelected() && "Deceased".equals(state)) {
                 continue;
             }
+            if (!trazi.isEmpty() && (name == null || !name.toLowerCase().contains(trazi))) {
+                continue;
+            }
 
             model.addRow(new Object[]{
                     d.getInteger("Id"),
-                    d.getString("name"),
+                    name,
                     d.getString("breed"),
                     d.getString("gender"),
-                    d.getDouble("weight"),
+                    ((Number) d.get("weight")).doubleValue(),
                     state
             });
         }
         mainTable.setModel(model);
     }
+
     //metoda za dodavanje psa
     public void AddDog(Dog dog) {
         collection.insertOne(dog.toDocument());
+        logAction("Added ", dog.getId());
         osvjeziTabelu();
 
     }
@@ -117,6 +139,7 @@ public class PawPal {
     //brisanje psa
     public void deleteDog(int id) {
         collection.deleteOne(new Document("Id", id));
+        logAction("Deleted ", id);
         osvjeziTabelu();
     }
 
@@ -136,9 +159,70 @@ public class PawPal {
 
     public void updateDog(int id, Document updatedDocument) {
         collection.updateOne(new Document("Id", id), new Document("$set", updatedDocument));
+        logAction("Updated ", id);
         osvjeziTabelu();
     }
-}
+//metoda za brojanje pasa i export u txt fajl
+    public void countDogs() {
 
+        int totalDogs = (int) collection.countDocuments();
+        int adoptedDogs = (int) collection.countDocuments(new Document("state", "Adopted"));
+        int deceasedDogs = (int) collection.countDocuments(new Document("state", "Deceased"));
+        int availableDogs = (int) collection.countDocuments(new Document("state", "Available"));
+        int sickDogs = (int) collection.countDocuments(new Document("state", "Sick"));
+        int vaccinatedDogs = (int) collection.countDocuments(new Document("isVaccinated", true));
+        int neuteredDogs = (int) collection.countDocuments(new Document("isNeutered", true));
+        int smallDogs = (int) collection.countDocuments(new Document("size", "Small"));
+        int mediumDogs = (int) collection.countDocuments(new Document("size", "Medium"));
+        int largeDogs = (int) collection.countDocuments(new Document("size", "Large"));
+        int maleDogs = (int) collection.countDocuments(new Document("gender", "M"));
+        int femaleDogs = (int) collection.countDocuments(new Document("gender", "F"));
+        String stats = "Total Dogs: " + totalDogs + "\n" +
+                "___________________________"+"\n"+
+                "By State:\n" +
+                "__________________________"+"\n"+
+                "Adopted Dogs: " + adoptedDogs + "\n" +
+                "Deceased Dogs: " + deceasedDogs + "\n" +
+                "Available Dogs: " + availableDogs + "\n" +
+                "Sick Dogs: " + sickDogs + "\n" +
+                "__________________________"+"\n"+
+                "By Attributes:\n" +
+                "__________________________"+"\n"+
+                "Vaccinated Dogs: " + vaccinatedDogs + "\n" +
+                "Neutered Dogs: " + neuteredDogs + "\n" +
+                "Small Dogs: " + smallDogs + "\n" +
+                "Medium Dogs: " + mediumDogs + "\n" +
+                "Large Dogs: " + largeDogs + "\n" +
+                "__________________________"+"\n"+
+                "By Gender:\n" +
+                "__________________________"+"\n"+
+                "Male Dogs: " + maleDogs + "\n" +
+                "Female Dogs: " + femaleDogs + "\n" +
+                "__________________________";
+
+
+        try (FileWriter writer = new FileWriter("dog_stats.txt")) {
+            writer.write(stats);
+            JOptionPane.showMessageDialog(mainPanel, "Dog statistics exported to dog_stats.txt", "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(mainPanel, "Error exporting dog statistics: " + e.getMessage(), "Export Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    public void logAction(String action,int id) {
+        try (FileWriter writer = new FileWriter("action_log.txt", true)) {
+            writer.write(action + "dog  id: " + id +" at " + LocalDateTime.now() + "\n");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(mainPanel, "Error logging action: " + e.getMessage(), "Log Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public void logAction() {
+        try (FileWriter writer = new FileWriter("action_log.txt", true)) {
+            writer.write("Statistics exported at " + LocalDateTime.now() + "\n");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(mainPanel, "Error logging action: " + e.getMessage(), "Log Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}
 
 
