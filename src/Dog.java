@@ -20,7 +20,7 @@ public class Dog {
     private boolean isNeutered;
     private String notes;
     private LocalDate dateOfArrival;
-    String size;
+    private String size;
 
     //konstruktor
     public Dog(String name, LocalDate dateOfBirth, String breed, String gender,
@@ -125,6 +125,14 @@ public class Dog {
         this.breed = breed;
     }
 
+    public void setSize(String size) {
+        this.size = size;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
     //Konverzija u  dokument
     public Document toDocument() {
         Document document = new Document("name", name)
@@ -137,7 +145,8 @@ public class Dog {
                 .append("isVaccinated", isVaccinated)
                 .append("isNeutered", isNeutered)
                 .append("notes", notes)
-                .append("dateOfArrival", dateOfArrival.toString());
+                .append("dateOfArrival", dateOfArrival.toString())
+                .append("size", size);
         return document;
     }
 //metoda za određivanje id-a
