@@ -1,5 +1,6 @@
 import org.bson.Document;
-
+import java.time.format.DateTimeParseException;
+import java.time.LocalDate;
 import javax.swing.*;
 
 public class UpdateDogg extends JFrame {
@@ -55,15 +56,18 @@ public class UpdateDogg extends JFrame {
             if (result != JOptionPane.YES_OPTION) {
                 return;
             }
+            try {
+
+
             String name = nameTextField.getText();
-            String dob = dobTextField.getText();
+            LocalDate dob = LocalDate.parse(dobTextField.getText());
             double weight = Double.parseDouble(weightTextField.getText());
             if (weight <= 0) {
                 JOptionPane.showMessageDialog(UpdateDogg.this, "Weight must be greater than 0.",
                         "Invalid Input", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            String doa = doaTextField.getText();
+            LocalDate doa = LocalDate.parse(doaTextField.getText());
             String notes = notesTextField.getText();
             String state = (String) stateComboBox.getSelectedItem();
             boolean isVaccinated = isVaccinatedCheckBox.isSelected();
@@ -80,7 +84,14 @@ public class UpdateDogg extends JFrame {
 
             pawPal.updateDog(document.getInteger("Id"), updatedDocument);
             dispose();
+
+                }
+                catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(UpdateDogg.this, "Invalid date format. Please enter a valid date.",
+                    "Invalid Input", JOptionPane.ERROR_MESSAGE);
+        }
         });
+
         cancelButton.addActionListener(_ -> dispose());
     }
 }

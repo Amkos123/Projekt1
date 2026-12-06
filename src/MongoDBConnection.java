@@ -9,10 +9,13 @@ public class MongoDBConnection {
     private static MongoClient mongoClient;
 
     public static MongoDatabase connect() {
-        mongoClient = MongoClients.create(CONNECTION_STRING);
+        if (mongoClient == null) {
+            mongoClient = MongoClients.create(CONNECTION_STRING);
+        }
         return mongoClient.getDatabase("PawPal");
-
     }
+
+
 
     public static void disconnect() {
         if (mongoClient != null) {
