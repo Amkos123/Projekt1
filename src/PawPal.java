@@ -81,12 +81,9 @@ public class PawPal {
         });
 //pretraga po imenu
         searchButton.addActionListener(_ -> osvjeziTabelu());
-        exportStatsButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                countDogs();
-                logAction();
-            }
+        exportStatsButton.addActionListener(_ -> {
+            countDogs();
+            logAction();
         });
     }
 
@@ -105,19 +102,25 @@ public class PawPal {
         for (Document d : collection.find()) {
             String state = d.getString("state");
             String name = d.getString("name");
-
+            Integer id = d.getInteger("Id");
+//filteri
             if (!showAdoptedCheckBox.isSelected() && "Adopted".equals(state)) {
                 continue;
             }
             if (!showDeceasedCheckBox.isSelected() && "Deceased".equals(state)) {
                 continue;
             }
-            if (!trazi.isEmpty() && (name == null || !name.toLowerCase().contains(trazi))) {
-                continue;
+//pretrage
+            if (!trazi.isEmpty()) {
+                boolean poImenu = name != null && name.toLowerCase().contains(trazi);
+                boolean poIdu = id != null && String.valueOf(id).equals(trazi);
+                if (!poImenu && !poIdu) {
+                    continue;
+                }
             }
 
             model.addRow(new Object[]{
-                    d.getInteger("Id"),
+                    id,
                     name,
                     d.getString("breed"),
                     d.getString("gender"),
@@ -208,6 +211,7 @@ public class PawPal {
             JOptionPane.showMessageDialog(mainPanel, "Error exporting dog statistics: " + e.getMessage(), "Export Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+    //logovi
     public void logAction(String action,int id) {
         try (FileWriter writer = new FileWriter("action_log.txt", true)) {
             writer.write(action + "dog  id: " + id +" at " + LocalDateTime.now() + "\n");

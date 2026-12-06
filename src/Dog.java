@@ -8,7 +8,7 @@ import com.mongodb.client.MongoCollection;
 
 //klasa
 public class Dog {
-    private static int id = 0;
+    private  int id;
     private String name;
     private LocalDate dateOfBirth;
     private String breed;
@@ -24,7 +24,7 @@ public class Dog {
     //konstruktor
     public Dog(String name, LocalDate dateOfBirth, String breed, String gender,
                double weight, boolean isVaccinated, boolean isNeutered, String size, String state) {
-        this.id=findNextId(MongoDBConnection.connect().getCollection("dogs"));
+        this.id = findNextId(MongoDBConnection.connect().getCollection("dogs"));
         this.name = name;
         this.dateOfBirth = dateOfBirth;
         this.breed = breed;

@@ -1,8 +1,6 @@
 import org.bson.Document;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class UpdateDogg extends JFrame {
     private JPanel updateDoggPanel;
@@ -11,14 +9,15 @@ public class UpdateDogg extends JFrame {
     private JTextField weightTextField;
     private JTextField doaTextField;
     private JTextField notesTextField;
-    private JComboBox stateComboBox;
+    private JComboBox<String> stateComboBox;
     private JCheckBox isVaccinatedCheckBox;
-    private JComboBox sizeComboBox;
+    private JComboBox<String> sizeComboBox;
     private JButton cancelButton;
     private JButton updateButton;
     private JLabel breedLabel;
     private JLabel genderLabel;
     private JLabel neuteredLabel;
+    private JLabel breedPic;
 
     public UpdateDogg(PawPal pawPal, Document document) {
         setTitle("Update Dog");
@@ -43,6 +42,7 @@ public class UpdateDogg extends JFrame {
         sizeComboBox.addItem("Small");
         sizeComboBox.addItem("Medium");
         sizeComboBox.addItem("Large");
+        breedPic.setIcon(new ImageIcon("Pics/" + document.getString("breed").toLowerCase().replace(" ", "_") + ".png"));
         sizeComboBox.setSelectedItem(document.getString("size"));
         neuteredLabel.setText(document.getBoolean("isNeutered") ? "Yes" : "No");
         updateButton.addActionListener(_ -> {
@@ -81,11 +81,6 @@ public class UpdateDogg extends JFrame {
             pawPal.updateDog(document.getInteger("Id"), updatedDocument);
             dispose();
         });
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
+        cancelButton.addActionListener(_ -> dispose());
     }
 }

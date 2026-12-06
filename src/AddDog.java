@@ -2,6 +2,7 @@
 
 import javax.swing.*;
 import java.awt.*;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -19,6 +20,7 @@ public class AddDog extends JFrame {
     private JPanel addDogPanel;
     private JTextField dateOfBirthField;
     private JComboBox<String> sizeComboBox;
+    private JLabel breedPic;
 
 
     public AddDog(PawPal pawPal) {
@@ -28,8 +30,8 @@ public class AddDog extends JFrame {
         pack();
         setMinimumSize(new Dimension(400, 350));
         setVisible(true);
-        genderComboBox.addItem("M");
-        genderComboBox.addItem("F");
+        genderComboBox.addItem("Male");
+        genderComboBox.addItem("Female");
         stateComboBox.addItem("Available");
         stateComboBox.addItem("Sick");
         breedComboBox.addItem("Mixed Breed");
@@ -46,23 +48,27 @@ public class AddDog extends JFrame {
         sizeComboBox.addItem("Small");
         sizeComboBox.addItem("Medium");
         sizeComboBox.addItem("Large");
-
+        breedPic.setIcon(new ImageIcon("Pics/mixed_breed.png"));
         addButton.addActionListener(_ -> CreateDog(pawPal));
         cancelButon.addActionListener(_ -> dispose());
+        breedComboBox.addActionListener(_ -> {
+            String selectedBreed = (String) breedComboBox.getSelectedItem();
+            updateBreedImage(selectedBreed);
+        });
     }
-//kreiranje psa
+
+    //kreiranje psa
     public void CreateDog(PawPal pawPal) {
         try {
 
 
             String name = nameField.getText();
-            LocalDate dateOfBirth = dateOfBirthField.getText().isEmpty() ? null : LocalDate.parse(dateOfBirthField.getText());
+            LocalDate dateOfBirth = LocalDate.parse(dateOfBirthField.getText());
             String breed = (String) breedComboBox.getSelectedItem();
             String gender = (String) genderComboBox.getSelectedItem();
             double weight = Double.parseDouble(weightField.getText());
             if (weight <= 0) {
-                JOptionPane.showMessageDialog(AddDog.this, "Weight must be greater than 0.",
-                        "Invalid Input", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(AddDog.this, "Weight must be greater than 0.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             boolean isVaccinated = vaccinatedCheckBox.isSelected();
@@ -81,5 +87,11 @@ public class AddDog extends JFrame {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "An error occurred: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    //metoda za prikaz slike
+    private void updateBreedImage(String breed) {
+        String imagePath = "Pics/" + breed.toLowerCase().replace(" ", "_") + ".png";
+        breedPic.setIcon(new ImageIcon(imagePath));
     }
 }
