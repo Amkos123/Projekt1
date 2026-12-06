@@ -13,5 +13,5 @@ Aplikacija za evidenciju pasa u azilu.
 - export statistike (broj pasa po spolu, atributima, stanju, te ukupni broj pasa ) u "dog_stats.txt"
 - log svih radnji u "action_log.txt"
 
-## Napomena korištenje
+## Napomena za korištenje
 Datumi se unose u formatu "YYYY-MM-DD".
