@@ -178,8 +178,8 @@ public class PawPal {
         int smallDogs = (int) collection.countDocuments(new Document("size", "Small"));
         int mediumDogs = (int) collection.countDocuments(new Document("size", "Medium"));
         int largeDogs = (int) collection.countDocuments(new Document("size", "Large"));
-        int maleDogs = (int) collection.countDocuments(new Document("gender", "M"));
-        int femaleDogs = (int) collection.countDocuments(new Document("gender", "F"));
+        int maleDogs = (int) collection.countDocuments(new Document("gender", "Male"));
+        int femaleDogs = (int) collection.countDocuments(new Document("gender", "Female"));
         String stats = "Total Dogs: " + totalDogs + "\n" +
                 "___________________________"+"\n"+
                 "By State:\n" +
