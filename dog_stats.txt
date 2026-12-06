@@ -1,0 +1,22 @@
+Total Dogs: 9
+___________________________
+By State:
+__________________________
+Adopted Dogs: 5
+Deceased Dogs: 2
+Available Dogs: 2
+Sick Dogs: 0
+__________________________
+By Attributes:
+__________________________
+Vaccinated Dogs: 6
+Neutered Dogs: 9
+Small Dogs: 1
+Medium Dogs: 4
+Large Dogs: 1
+__________________________
+By Gender:
+__________________________
+Male Dogs: 7
+Female Dogs: 2
+__________________________
