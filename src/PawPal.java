@@ -31,7 +31,7 @@ public class PawPal {
         MongoDatabase db = MongoDBConnection.connect();
         if (db != null) {
             collection = db.getCollection("dogs");
-            osvjeziTabelu();
+            refreshTable();
         }
 //dodavanje psa
         addButton.addActionListener(_ -> new AddDog(PawPal.this).setVisible(true));
@@ -56,8 +56,8 @@ public class PawPal {
                 }
             }
         });
-        showAdoptedCheckBox.addActionListener(_ -> osvjeziTabelu());
-        showDeceasedCheckBox.addActionListener(_ -> osvjeziTabelu());
+        showAdoptedCheckBox.addActionListener(_ -> refreshTable());
+        showDeceasedCheckBox.addActionListener(_ -> refreshTable());
         //dugme adopt
         adoptButton.addActionListener(_ -> {
             int selectedRow = mainTable.getSelectedRow();
@@ -80,7 +80,7 @@ public class PawPal {
             }
         });
 //pretraga po imenu
-        searchButton.addActionListener(_ -> osvjeziTabelu());
+        searchButton.addActionListener(_ -> refreshTable());
         exportStatsButton.addActionListener(_ -> {
             countDogs();
             logAction();
@@ -88,8 +88,8 @@ public class PawPal {
     }
 
     //ucitaj podatke iz baze i prikazi u tabeli
-    public void osvjeziTabelu() {
-        String[] kolone = {"ID", "Ime", "Pasmina", "Spol", "Težina", "Status"};
+    public void refreshTable() {
+        String[] kolone = {"ID", "Name", "Breed", "Gender", "Weight", "Status"};
         DefaultTableModel model = new DefaultTableModel(kolone, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -135,15 +135,14 @@ public class PawPal {
     public void AddDog(Dog dog) {
         collection.insertOne(dog.toDocument());
         logAction("Added ", dog.getId());
-        osvjeziTabelu();
-
+        refreshTable();
     }
 
     //brisanje psa
     public void deleteDog(int id) {
         collection.deleteOne(new Document("Id", id));
         logAction("Deleted ", id);
-        osvjeziTabelu();
+        refreshTable();
     }
 
     //update psa
@@ -153,7 +152,7 @@ public class PawPal {
         Document doc = collection.find(new Document("Id", id)).first();
 
         if (doc == null) {
-            osvjeziTabelu();
+            refreshTable();
             return;
         }
 
@@ -163,7 +162,7 @@ public class PawPal {
     public void updateDog(int id, Document updatedDocument) {
         collection.updateOne(new Document("Id", id), new Document("$set", updatedDocument));
         logAction("Updated ", id);
-        osvjeziTabelu();
+        refreshTable();
     }
 //metoda za brojanje pasa i export u txt fajl
     public void countDogs() {
