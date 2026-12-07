@@ -74,9 +74,8 @@ public class UpdateDogg extends JFrame {
             String size = (String) sizeComboBox.getSelectedItem();
 
             Document updatedDocument = new Document("name", name)
-                    .append("dateOfBirth", dob)
-                    .append("weight", weight)
                     .append("dateOfBirth", dob.toString())
+                    .append("weight", weight)
                     .append("dateOfArrival", doa.toString())
                     .append("notes", notes)
                     .append("state", state)
